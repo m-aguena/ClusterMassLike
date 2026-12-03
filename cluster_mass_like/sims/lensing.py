@@ -10,9 +10,9 @@ def KaiserSquires(Sigma):
     k = np.fft.fftfreq(kappa_tilde.shape[0])
 
     oper_1 = (
-         1.0 / (k[:, None] ** 2 + k[None, :] ** 2) * (k[:, None] ** 2 - k[None, :] ** 2)
+         -1.0 / (k[:, None] ** 2 + k[None, :] ** 2) * (k[:, None] ** 2 - k[None, :] ** 2)
     )
-    oper_2 = 2.0 / (k[:, None] ** 2 + k[None, :] ** 2) * k[:, None] * k[None, :]
+    oper_2 = -2.0 / (k[:, None] ** 2 + k[None, :] ** 2) * k[:, None] * k[None, :]
 
     # k=0 is a mass sheat, which does not produce any shear
     oper_1[0, 0] = 0

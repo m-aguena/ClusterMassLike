@@ -42,7 +42,8 @@ def prepare_groups_catalog(groups_path, m_bins, cosmo, n_rbins=51):
     groups.add_column(np.zeros(len(groups)), name="Scrit_eff")
 
     # add optical mass proxy as in the data
-    groups["mass_lum"] = utils.optical_mass_proxy(groups["LumBfunc"])
+    print(cosmo.h)
+    groups["mass_lum"] = utils.optical_mass_proxy(groups["LumBfunc"],cosmo.h)
 
     # fix 360 degree issue
     groups["RA"][np.where(groups["RA"] > 200)] = (

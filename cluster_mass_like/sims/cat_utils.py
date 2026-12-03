@@ -24,17 +24,20 @@ def get_miscentering(ra_true, dec_true, ra_meas, dec_meas, z_lens, cosmo):
 
     return dx, dy
 
+def optical_mass_proxy(LumBfunc,h):
+    """Optical mass proxy from the Popesso et al. 2005 r-band L_op–M200 relation
+    (E sample, Appendix A: alpha=0.94, beta=-0.24), with two adaptations:
+    1. converts L from h^-2 Lsun (GAMA LumBfunc) to Lsun for the given h
+    2. rescales the relation from Popesso's h=0.7 to arbitrary h
 
-def optical_mass_proxy(LumBfunc):
-    """compute mass proxy from scaling relation"""
-    alpha = 0.94
-    beta = -0.24
-
-    lum_r = np.log10(np.array(LumBfunc))
-
-    mass_lum = ((lum_r - 12) - beta) / alpha + 14.0 - 2.0 * np.log10(0.7)
-    return mass_lum
-
+    Returns log10(M200 / Msun) for that h. Add log10(h) for h^-1 Msun.
+    """
+    alpha=0.94
+    beta=-0.24
+    logL = np.log10(np.asarray(LumBfunc, dtype=float)/h**2 )
+    logh = np.log10(h/0.7)
+    logM = ((logL - 12) + (2 - alpha)*logh - beta) / alpha + 14.
+    return logM
 
 def mass_from_density(r_mid, density):
     """mass from density.
@@ -46,3 +49,11 @@ def mass_from_density(r_mid, density):
     # cumulative trapezoidal integration
     mass[1:] = np.cumsum(0.5 * (integrand[1:] + integrand[:-1]) * np.diff(r_mid))
     return mass
+
+def mass_from_density_edges(r_edges, density):
+
+    if r_edges.shape[0] != density.shape[0] + 1:
+        raise ValueError("r_edges must have len(density) + 1 entries")
+    shell_vol = 4.0 / 3.0 * np.pi * (r_edges[1:] ** 3 - r_edges[:-1] ** 3)
+    # inner sphere r < r_edges[0] is not covered by the profile
+    return np.cumsum(density * shell_vol)
